@@ -1,25 +1,17 @@
-name: Build PS2 ELF
+name: build-ps2
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ps2dev/ps2dev:latest
-
+    container: ps2dev/ps2dev:latest
     steps:
-      - name: Checkout codigo
-        uses: actions/checkout@v4
-
-      - name: Compilar main.elf
-        run: |
-          make clean
-          make
-
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: make clean && make
       - name: Subir main.elf
         uses: actions/upload-artifact@v4
         with:
