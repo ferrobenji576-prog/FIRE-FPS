@@ -1,32 +1,27 @@
-name: Build PS2 main.elf
+name: Build PS2 ELF
 
 on:
   push:
-    branches:
-      - main
-      - master
-  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ps2dev/ps2dev:latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout codigo
         uses: actions/checkout@v4
 
-      - name: Compile main.elf with ps2dev
+      - name: Compilar main.elf
         run: |
-          docker run --rm \
-            -v "${{ github.workspace }}:/src" \
-            -w /src \
-            ps2dev/ps2dev:latest \
-            sh -c "make clean && make && ls -lh main.elf"
+          make clean
+          make
 
-      - name: Upload main.elf artifact
+      - name: Subir main.elf
         uses: actions/upload-artifact@v4
         with:
           name: main-elf
           path: main.elf
-          if-no-files-found: error
