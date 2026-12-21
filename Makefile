@@ -1,7 +1,9 @@
 
 EE_BIN = fps.elf
+
 EE_OBJS = src/main.o
-EE_LIBS = -lpad -lgs -ldma -lm
+
+EE_LIBS = -lpad
 
 all: $(EE_BIN)
 
