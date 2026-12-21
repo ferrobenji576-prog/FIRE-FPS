@@ -1,0 +1,39 @@
+name: PS2 Surf FPS Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ps2dev/ps2dev:latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check PS2 toolchain
+        run: |
+          test -n "$PS2DEV"
+          test -n "$PS2SDK"
+          mips64r5900el-ps2-elf-gcc --version
+
+      - name: Build
+        run: |
+          make clean
+          make -j2
+
+      - name: Verify ELF
+        run: |
+          test -s main.elf
+          file main.elf
+
+      - name: Upload PS2 ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPS-SURF-PS2
+          path: main.elf
+          if-no-files-found: error
