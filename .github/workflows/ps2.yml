@@ -1,26 +1,32 @@
-
-name: PS2SDK Build
+name: Build PS2 main.elf
 
 on:
   push:
+    branches:
+      - main
+      - master
+  pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    container:
-      image: ps2dev/ps2dev:latest
-
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile
-        run: make clean && make
+      - name: Compile main.elf with ps2dev
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            -w /src \
+            ps2dev/ps2dev:latest \
+            sh -c "make clean && make && ls -lh main.elf"
 
-      - name: Save ELF
+      - name: Upload main.elf artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fps-elf
-          path: fps.elf
+          name: main-elf
+          path: main.elf
+          if-no-files-found: error
