@@ -1,21 +1,12 @@
-EE_BIN = main.elf
+
+EE_BIN = fps.elf
 EE_OBJS = src/main.o
-
-GSKIT ?= $(PS2DEV)/gsKit
-
-EE_CFLAGS += -O2 -G0 -Wall -Wextra
-EE_INCS += -I$(GSKIT)/include
-EE_LDFLAGS += -L$(GSKIT)/lib
-EE_LIBS = -lgskit -ldmakit -lpad -lpatches -lm -lc -lkernel
-
-.PHONY: all clean
+EE_LIBS = -lpad -lgs -ldma -lm
 
 all: $(EE_BIN)
 
-$(EE_BIN): $(EE_OBJS)
-
 clean:
-	rm -f $(EE_BIN) $(EE_OBJS)
+	rm -f $(EE_OBJS) $(EE_BIN)
 
 include $(PS2SDK)/samples/Makefile.pref
 include $(PS2SDK)/samples/Makefile.eeglobal
