@@ -1,3 +1,4 @@
+
 name: PS2 Surf FPS Build
 
 on:
@@ -8,20 +9,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     container:
       image: ghcr.io/ps2dev/ps2dev:latest
 
     steps:
-      - name: Checkout
+      - name: Install build tools
+        run: |
+          apk add --no-cache make
+
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Check PS2 toolchain
         run: |
+          echo "Checking PS2DEV..."
           test -n "$PS2DEV"
+          echo "Checking PS2SDK..."
           test -n "$PS2SDK"
-          mips64r5900el-ps2-elf-gcc --version
+          echo "Checking compiler..."
+          command -v mips64r5900el-ps2-elf-gcc
+          make --version
 
-      - name: Build
+      - name: Build PS2 game
         run: |
           make clean
           make -j2
