@@ -1,58 +1,68 @@
+
+#include <tamtypes.h>
+#include <kernel.h>
+#include <libpad.h>
+
+static unsigned char padBuf[256] __attribute__((aligned(64)));
+static struct padButtonStatus pad;
+
 int main(int argc, char *argv[])
 {
+    int state;
+    int opened = 0;
+
     (void)argc;
     (void)argv;
 
-    SifInitRpc(0);
-
-    // Inicializar gráficos
-    gsGlobal = gsKit_init_global();
-
-    if (gsGlobal == NULL)
-        return -1;
-
-    gsGlobal->Mode = GS_MODE_NTSC;
-    gsGlobal->PSM = GS_PSM_CT24;
-    gsGlobal->PSMZ = GS_PSMZ_16;
-
-    // Inicializar DMA
-    dmaKit_init(
-        D_CTRL_RELE_OFF,
-        D_CTRL_MFD_OFF,
-        D_CTRL_STS_UNSPEC,
-        D_CTRL_STD_OFF,
-        D_CTRL_RCYC_8,
-        1 << DMA_CHANNEL_GIF
-    );
-
-    dmaKit_chan_init(DMA_CHANNEL_GIF);
-
-    // Inicializar pantalla
-    gsKit_init_screen(gsGlobal);
-    gsKit_mode_switch(gsGlobal, GS_ONESHOT);
-
-    // Inicializar mando
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
-    reset_player();
+    while (1)
+    {
+        state = padGetState(0, 0);
 
-    while (1) {
-        update_pad();
-        update_physics();
+        if (state == PAD_STATE_STABLE)
+        {
+            opened = 1;
+        }
 
-        gsKit_clear(
-            gsGlobal,
-            GS_SETREG_RGBA(15, 20, 30, 0x80)
-        );
+        if (opened)
+        {
+            if (padRead(0, 0, &pad) > 0)
+            {
+                /* X: saltar */
+                if ((pad.btns & PAD_CROSS) == 0)
+                {
+                    /* Salto */
+                }
 
-        draw_world();
-        draw_crosshair();
-        draw_weapon();
-        draw_hud();
+                /* O: agacharse */
+                if ((pad.btns & PAD_CIRCLE) == 0)
+                {
+                    /* Agacharse */
+                }
 
-        gsKit_queue_exec(gsGlobal);
-        gsKit_sync_flip(gsGlobal);
+                /* R1: disparar */
+                if ((pad.btns & PAD_R1) == 0)
+                {
+                    /* Disparo */
+                }
+
+                /* Cruceta derecha: arma 2 */
+                if ((pad.btns & PAD_RIGHT) == 0)
+                {
+                    /* Karambit */
+                }
+
+                /* Cruceta izquierda: arma 1 */
+                if ((pad.btns & PAD_LEFT) == 0)
+                {
+                    /* Desert Eagle */
+                }
+            }
+        }
+
+        nopdelay();
     }
 
     return 0;
